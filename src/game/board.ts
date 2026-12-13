@@ -54,8 +54,13 @@ export function createBoard(level: Level): Board {
   return { rows, cols, walls, letters, icons: level.icons, order: level.order };
 }
 
+/**
+ * Robots are numbered by where they start, reading row by row (top to
+ * bottom, then left to right). Robot 0 is the first one found that way.
+ */
 export function createInitialState(level: Level): GameState {
-  return { robots: level.robots, collected: 0, moves: 0 };
+  const robots = [...level.robots].sort((a, b) => a.pos.row - b.pos.row || a.pos.col - b.pos.col);
+  return { robots, collected: 0, moves: 0 };
 }
 
 export function hasWall(board: Board, pos: Pos, side: Direction): boolean {

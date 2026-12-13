@@ -33,6 +33,9 @@ main {
 .robot { cursor: pointer; transition: transform 0.25s ease-out; }
 .robot-ring { fill: none; stroke: transparent; stroke-width: 4; }
 .robot.selected .robot-ring { stroke: #f2a900; }
+.robot-badge { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.robot.selected .robot-badge { fill: #f2a900; }
+.robot-number { font-size: 15px; font-weight: 700; text-anchor: middle; fill: var(--ink); }
 
 .icon.collected { opacity: 0.2; }
 .icon-ring { fill: none; }

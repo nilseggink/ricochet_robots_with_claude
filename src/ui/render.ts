@@ -31,7 +31,9 @@ export class BoardView {
       g.dataset.index = String(i);
       g.innerHTML = `
         <rect class="robot-ring" x="4" y="4" width="92" height="92" rx="12"/>
-        <g transform="translate(22 18) scale(0.56)">${robotSvg(robot.colour)}</g>`;
+        <g transform="translate(22 18) scale(0.56)">${robotSvg(robot.colour)}</g>
+        <circle class="robot-badge" cx="84" cy="16" r="11"/>
+        <text class="robot-number" x="84" y="21">${i + 1}</text>`;
       this.svg.appendChild(g);
       this.robotEls.push(g);
     });

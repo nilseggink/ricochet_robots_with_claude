@@ -88,3 +88,22 @@ describe('legalMoves', () => {
     expect(moves).toContainEqual({ robot: GREEN, dir: 'left' });
   });
 });
+
+describe('createInitialState', () => {
+  it('numbers robots row by row from the top-left', () => {
+    const level: Level = {
+      ...exampleLevel,
+      robots: [
+        { colour: 'green', pos: { row: 2, col: 2 } },
+        { colour: 'blue', pos: { row: 0, col: 4 } },
+        { colour: 'blue', pos: { row: 0, col: 1 } },
+      ],
+    };
+    const s = createInitialState(level);
+    expect(s.robots.map((r) => r.pos)).toEqual([
+      { row: 0, col: 1 },
+      { row: 0, col: 4 },
+      { row: 2, col: 2 },
+    ]);
+  });
+});

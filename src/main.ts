@@ -68,20 +68,33 @@ function select(index: number): void {
   render();
 }
 
-// Keyboard: arrows move, Tab or number keys pick a robot, Z/Backspace undo, R reset.
+// Keyboard: arrows move, number keys (or Tab) pick a robot, Z/Backspace undo,
+// R resets to the starting position.
 const KEY_DIR: Record<string, Direction> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
   ArrowLeft: 'left',
   ArrowRight: 'right',
 };
+/** The robot number (1-9) for a key press, from the top row or the number pad. */
+function robotNumber(e: KeyboardEvent): number | undefined {
+  // e.code names the physical key, so this also works on layouts such as
+  // AZERTY where the top-row digits need Shift.
+  const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code) ?? /^([1-9])$/.exec(e.key);
+  return m ? Number(m[1]) : undefined;
+}
+
 window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
   const robots = current().robots.length;
+  const key = e.key.toLowerCase(); // so Caps Lock or Shift does not matter
+  const num = robotNumber(e);
   if (KEY_DIR[e.key]) move(KEY_DIR[e.key]);
-  else if (e.key === 'Tab') select((selected + (e.shiftKey ? robots - 1 : 1)) % robots);
-  else if (/^[1-9]$/.test(e.key) && Number(e.key) <= robots) select(Number(e.key) - 1);
-  else if (e.key === 'z' || e.key === 'Backspace') undo();
-  else if (e.key === 'r') reset();
+  else if (num !== undefined) {
+    if (num <= robots) select(num - 1);
+  } else if (e.key === 'Tab') select((selected + (e.shiftKey ? robots - 1 : 1)) % robots);
+  else if (key === 'z' || e.key === 'Backspace') undo();
+  else if (key === 'r') reset();
   else return;
   e.preventDefault();
 });

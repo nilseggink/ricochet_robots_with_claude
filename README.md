@@ -24,9 +24,10 @@ npm run build    # type-check and build a static site into dist/
 
 ## Controls
 
-- **Select a robot:** click it, or press `Tab` or `1`, `2`, …
+- **Select a robot:** press its number (`1`, `2`, …), click it, or press `Tab` to cycle. Robots are numbered by where they start, row by row from the top-left, and the number is shown on each robot.
 - **Move:** arrow keys, the on-screen arrows, or swipe on the board.
-- **Undo:** `Z`, `Backspace` or the Undo button. **Reset:** `R` or the Reset button.
+- **Undo:** `Z`, `Backspace` or the Undo button.
+- **Reset:** `R` or the Reset button puts every robot back where it started and clears the collected icons and the move counter.
 
 ## How the code is organised
 
