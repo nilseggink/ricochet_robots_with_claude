@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createBoard, createInitialState } from './board';
-import { formatMove, formatMoves, parseMoves, replay } from './notation';
+import { formatMove, formatMoves, parseMoves, replay, solutionLength } from './notation';
 import type { Level } from './types';
 
 const level: Level = {
@@ -36,5 +36,14 @@ describe('notation', () => {
   it('replay returns null for an impossible move', () => {
     expect(replay(board, start, parseMoves('1L'))).toBeNull();
     expect(replay(board, start, parseMoves('2R'))).toBeNull();
+  });
+});
+
+describe('solutionLength', () => {
+  it('counts a complete solution and rejects anything else', () => {
+    expect(solutionLength(level, '1R*')).toBe(1);
+    expect(solutionLength(level, '')).toBeNull();
+    expect(solutionLength(level, '1L')).toBeNull();
+    expect(solutionLength(level, 'nonsense')).toBeNull();
   });
 });

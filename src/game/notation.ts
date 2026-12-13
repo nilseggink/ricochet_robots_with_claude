@@ -12,8 +12,8 @@
 // The `*` is only a reading aid: parseMoves() ignores it, because the rules
 // decide by themselves whether an icon is picked up.
 
-import { applyMove } from './board';
-import type { Board, Direction, GameState, Move } from './types';
+import { applyMove, createBoard, createInitialState, isSolved } from './board';
+import type { Board, Direction, GameState, Level, Move } from './types';
 
 const LETTER: Record<Direction, string> = { up: 'U', down: 'D', left: 'L', right: 'R' };
 const FROM_LETTER: Record<string, Direction> = { U: 'up', D: 'down', L: 'left', R: 'right' };
@@ -56,4 +56,19 @@ export function formatMoves(board: Board, start: GameState, moves: readonly Move
   const states = replay(board, start, moves);
   if (!states) throw new Error('These moves cannot be played on this board');
   return moves.map((m, i) => formatMove(m, states[i + 1].collected > states[i].collected)).join(' ');
+}
+
+/**
+ * If `text` is a complete solution for the level, returns its number of
+ * moves; otherwise null. Used to check solutions before they are saved.
+ */
+export function solutionLength(level: Level, text: string): number | null {
+  try {
+    const board = createBoard(level);
+    const moves = parseMoves(text);
+    const states = replay(board, createInitialState(level), moves);
+    return states && isSolved(board, states[states.length - 1]) ? moves.length : null;
+  } catch {
+    return null;
+  }
 }

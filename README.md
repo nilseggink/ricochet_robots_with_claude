@@ -29,7 +29,7 @@ Both live in `step()` and `slidePath()` in `src/game/board.ts`, so they are easy
 1. Puzzle 7a, 8×7, three robots.
 2. Puzzle 7b, 8×8, three robots.
 3. Puzzle 7c, 10×10, four robots.
-4. The 6×5 example board from the first picture. Its icon order is a placeholder.
+4. The 6×5 example board from the first picture.
 
 ## Running it
 
@@ -63,13 +63,17 @@ The panel on the right has two tabs:
 - **Moves:** this attempt, one line per icon, with the number of moves each one took. *Copy moves* copies the whole line. *Play moves from the start* resets the puzzle and plays moves that you type or paste in, for example the output of your solver. The `*` is optional there.
 - **Best solutions:** the solution with the fewest moves for each puzzle. It is saved automatically whenever you solve a puzzle in fewer moves than before. *Load* plays it on the board, and Undo then steps back through it.
 
-The best solutions are kept in the browser's `localStorage` (`src/storage.ts`). I chose it because it needs no server and survives closing the tab or restarting the app. The trade-offs are:
+The best solutions are saved in **`solutions/best-solutions.json`** in this repository, so you can commit them. One entry per puzzle, for example:
 
-- It belongs to one browser and one address. `npm run dev` (port 5173) and `npm run preview` (port 4173) keep separate copies.
-- Clearing the browser's site data deletes it.
-- It holds only a few MB of text, which is plenty here.
+```json
+{
+  "Puzzle 7a": { "moves": "2U 2L 3D* …", "count": 23, "savedAt": "2026-12-13T21:00:00.000Z" }
+}
+```
 
-Saving to a file in the repo would need a small server, and IndexedDB is built for much larger data. Sources: [MDN: Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), [MDN: Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria).
+How that works: a web page is not allowed to write files on your computer, for security. But `npm run dev` and `npm run preview` run a small server in Node on your own computer, and Node can. A plugin in `vite.config.ts` adds an endpoint, `/api/best-solutions`, to that server. The app sends each new best solution there, and the server writes the file. Before saving, the server replays the moves itself and keeps a solution only if it really solves the puzzle and beats the saved one. So the file only holds checked solutions, even if you edit it by hand or two tabs are open. Sources: [Vite: Plugin API, configureServer](https://vite.dev/guide/api-plugin.html#configureserver), [MDN: File System API](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API), which explains the browser's limits on file access.
+
+**Fallback.** A built copy of the app hosted somewhere else (from `dist/`) has no such server. It then shows the solutions that were in the file when it was built, and keeps new ones in the browser's `localStorage`. These stay in that browser only and are lost if you clear its site data. Solutions that the previous version of this app kept in `localStorage` at the same address are copied into the file the first time you run the new version. The *Best solutions* tab says which of the two is in use. Source: [MDN: Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage).
 
 The bar above the board shows the icons in the order they must be collected. The next one is outlined, and each collected icon gets a checkmark with the number of moves it took underneath. The side panel shows the total number of moves and the moves since the last icon was picked up.
 
@@ -86,8 +90,11 @@ src/
   ui/            drawing
     art.ts         hand-drawn SVG robots and icons
     render.ts      draws the board and moves the robots
-  storage.ts     saves the best solution per puzzle in localStorage
+  storage.ts     loads and saves best solutions (file, or localStorage as a fallback)
   main.ts        input handling, undo history, side panel, move log
+solutions/
+  best-solutions.json   the best solution per puzzle
+vite.config.ts   dev-server endpoint that writes best-solutions.json
 ```
 
 ## Key design choices

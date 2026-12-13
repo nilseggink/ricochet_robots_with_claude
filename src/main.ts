@@ -6,7 +6,7 @@ import { applyMove, createBoard, createInitialState, isSolved, slidePath } from 
 import { levels } from './game/levels';
 import { formatMove, parseMoves, replay } from './game/notation';
 import type { Board, Direction, GameState, Move } from './game/types';
-import { deleteBest, getBest, offerSolution } from './storage';
+import { deleteBest, getBest, initStorage, offerSolution, storageMode } from './storage';
 import { iconSvg } from './ui/art';
 import { BoardView, type UpdateOptions } from './ui/render';
 
@@ -301,4 +301,11 @@ bestEl.addEventListener('click', (e) => {
   btn.blur();
 });
 
-loadLevel(0);
+// Load saved solutions first, so the Best solutions tab is complete.
+initStorage().finally(() => {
+  $('#storage-note').textContent =
+    storageMode() === 'file'
+      ? 'Saved to solutions/best-solutions.json in the repository. Commit that file to keep them.'
+      : 'Saved in this browser only (the file can only be written through npm run dev or npm run preview).';
+  loadLevel(0);
+});

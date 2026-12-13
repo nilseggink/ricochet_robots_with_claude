@@ -12,8 +12,6 @@ function icon(colour: Colour, shape: IconShape, row: number, col: number) {
 
 /**
  * The example board from the first picture: 6 columns by 5 rows.
- * The picture does not say in which order the icons must be collected,
- * so `order` below is a placeholder.
  */
 export const exampleLevel: Level = {
   name: 'Example board',
@@ -45,13 +43,13 @@ export const exampleLevel: Level = {
     icon('blue', 'book', 3, 4),
   ],
   order: [
-    'blue-alien',
-    'green-speech',
-    'blue-play',
-    'green-ghost',
     'blue-camera',
-    'blue-book',
+    'blue-alien',
     'blue-music',
+    'green-speech',
+    'green-ghost',
+    'blue-book',
+    'blue-play',
   ],
 };
 
