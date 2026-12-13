@@ -29,10 +29,36 @@
           <button id="undo">Undo</button>
           <button id="reset">Reset</button>
         </div>
+        <section class="log">
+          <div class="tabs" role="tablist">
+            <button role="tab" data-tab="log-panel" aria-selected="true">Moves</button>
+            <button role="tab" data-tab="best-panel" aria-selected="false">Best solutions</button>
+          </div>
+          <div id="log-panel" class="tab-panel" role="tabpanel">
+            <ol id="log"></ol>
+            <button id="copy-log" class="quiet">Copy moves</button>
+            <form id="play-form">
+              <label for="play-input">Play moves from the start</label>
+              <div class="row">
+                <input id="play-input" placeholder="e.g. 2U 2L 3D" autocomplete="off" spellcheck="false" />
+                <button type="submit">Play</button>
+              </div>
+              <p id="play-error" class="error"></p>
+            </form>
+          </div>
+          <div id="best-panel" class="tab-panel" role="tabpanel" hidden>
+            <ul id="best"></ul>
+            <p class="help">Saved in this browser. Load a solution, then use Undo to step back through it.</p>
+          </div>
+        </section>
         <p class="help">
           Press a robot's number (1, 2, …) or click it to select it. Move with the arrow keys or
           swipe. Z or Backspace undoes, R resets to the start. N and P switch to the next or
           previous puzzle.
+        </p>
+        <p class="help">
+          Moves are written as robot number + direction (U, D, L, R), e.g. <code>2U</code> means
+          robot 2 moves up. A <code>*</code> marks a move that picks up an icon.
         </p>
         <p class="help">
           On boards with labels round the edge, a robot that leaves next to a label comes back in

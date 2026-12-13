@@ -50,6 +50,27 @@ npm run build    # type-check and build a static site into dist/
 - **Undo:** `Z`, `Backspace` or the Undo button.
 - **Reset:** `R` or the Reset button puts every robot back where it started and clears the collected icons and the move counter.
 
+## Move notation, log and best solutions
+
+Each move is written as **robot number + direction**: `U`, `D`, `L` or `R`. So `2U` means robot 2 moves up. A `*` after a move means that move picked up an icon. Moves are separated by spaces:
+
+```
+2U 2L 3L 3U 3R 3D* 1D 1L*
+```
+
+The panel on the right has two tabs:
+
+- **Moves:** this attempt, one line per icon, with the number of moves each one took. *Copy moves* copies the whole line. *Play moves from the start* resets the puzzle and plays moves that you type or paste in, for example the output of your solver. The `*` is optional there.
+- **Best solutions:** the solution with the fewest moves for each puzzle. It is saved automatically whenever you solve a puzzle in fewer moves than before. *Load* plays it on the board, and Undo then steps back through it.
+
+The best solutions are kept in the browser's `localStorage` (`src/storage.ts`). I chose it because it needs no server and survives closing the tab or restarting the app. The trade-offs are:
+
+- It belongs to one browser and one address. `npm run dev` (port 5173) and `npm run preview` (port 4173) keep separate copies.
+- Clearing the browser's site data deletes it.
+- It holds only a few MB of text, which is plenty here.
+
+Saving to a file in the repo would need a small server, and IndexedDB is built for much larger data. Sources: [MDN: Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage), [MDN: Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria).
+
 The bar above the board shows the icons in the order they must be collected. The next one is outlined, and each collected icon gets a checkmark with the number of moves it took underneath. The side panel shows the total number of moves and the moves since the last icon was picked up.
 
 ## How the code is organised
@@ -60,11 +81,13 @@ src/
     types.ts       data types: Level, Board, GameState, Move …
     board.ts       createBoard, slide, applyMove, legalMoves, isSolved
     levels.ts      the puzzles
-    board.test.ts  unit tests
+    notation.ts    formatMove, parseMoves, replay: the move notation
+    *.test.ts      unit tests
   ui/            drawing
     art.ts         hand-drawn SVG robots and icons
     render.ts      draws the board and moves the robots
-  main.ts        input handling, undo history, side panel
+  storage.ts     saves the best solution per puzzle in localStorage
+  main.ts        input handling, undo history, side panel, move log
 ```
 
 ## Key design choices
@@ -93,6 +116,8 @@ for (const move of legalMoves(board, start)) {
   const next = applyMove(board, start, move); // a new GameState
 }
 ```
+
+To check a solver's answer, print it with `formatMoves()` from `src/game/notation.ts` and paste it into *Play moves from the start*.
 
 A good place to start is breadth-first search, which finds the shortest solution when every move costs the same. Tip: two states are "the same" for a solver if the robot positions and the number of collected icons match; the move counter does not matter. Sources: [Wikipedia: Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search), [Wikipedia: Ricochet Robot](https://en.wikipedia.org/wiki/Ricochet_Robot).
 

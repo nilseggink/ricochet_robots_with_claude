@@ -132,3 +132,43 @@ button:hover { background: #eee; }
 .actions { display: flex; gap: 8px; margin-top: 12px; }
 .actions button { padding: 6px 16px; }
 .help { font-size: 0.85rem; color: #555; margin-top: 16px; }
+
+/* Move log and best solutions */
+aside { flex-basis: 320px; }
+.log { margin-top: 20px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+.tabs { display: flex; border-bottom: 2px solid var(--ink); }
+.tabs button {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  background: #eee;
+  font-size: 0.95rem;
+  padding: 8px;
+}
+.tabs button:first-child { border-radius: 6px 0 0 0; border-right: 2px solid var(--ink); }
+.tabs button:last-child { border-radius: 0 6px 0 0; }
+.tabs button[aria-selected='true'] { background: #fff; font-weight: 600; }
+.tab-panel { padding: 10px 12px; }
+
+#log, #best { list-style: none; margin: 0; padding: 0; }
+#log li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #eee; }
+#log li.open { color: #666; }
+#log li.empty { display: block; color: #666; font-size: 0.9rem; border: none; }
+#log code { flex: 1; word-break: break-word; }
+#log .n { color: #777; font-size: 0.85rem; }
+.mini { width: 22px; height: 22px; flex: none; }
+
+#best li { padding: 8px 0; border-bottom: 1px solid #eee; }
+#best li.current .head strong { color: var(--accent); }
+#best .head { display: flex; justify-content: space-between; }
+#best .solution { display: block; margin: 4px 0; word-break: break-word; }
+.meta { font-size: 0.8rem; color: #777; }
+
+.row { display: flex; gap: 6px; margin-top: 6px; }
+.row button, #copy-log { font-size: 0.85rem; padding: 3px 10px; margin-top: 6px; }
+button.quiet { border-color: #aaa; color: #555; }
+#play-form { margin-top: 12px; font-size: 0.85rem; }
+#play-form input { flex: 1; min-width: 0; font: inherit; font-family: ui-monospace, monospace; padding: 4px 6px; }
+#play-form .row button { margin-top: 0; }
+.error { color: #b00020; font-size: 0.85rem; min-height: 1em; margin: 4px 0 0; }
+code { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
