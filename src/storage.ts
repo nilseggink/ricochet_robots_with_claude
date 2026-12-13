@@ -82,19 +82,25 @@ export function getBest(levelName: string): BestSolution | undefined {
 }
 
 /**
- * Saves the solution if it beats the stored one. Returns true if it is a new
- * best. Writing the file happens in the background.
+ * Saves the solution if it beats the stored one. Returns null if it is not
+ * a new best; otherwise a promise that says where it ended up.
  */
-export function offerSolution(levelName: string, moves: string, count: number): boolean {
+export function offerSolution(levelName: string, moves: string, count: number): Promise<string> | null {
   const old = cache[levelName];
-  if (old && old.count <= count) return false;
+  if (old && old.count <= count) return null;
   cache = { ...cache, [levelName]: { moves, count, savedAt: new Date().toISOString() } };
-  if (fileAvailable) {
-    call('POST', { level: levelName, moves }).then((s) => (cache = s), () => writeLocal(merge(readLocal(), cache)));
-  } else {
+  const saveLocal = (why: string) => {
     writeLocal(merge(readLocal(), cache));
-  }
-  return true;
+    return `New best, saved in this browser only (${why}).`;
+  };
+  if (!fileAvailable) return Promise.resolve(saveLocal('the app is not running through npm run dev'));
+  return call('POST', { level: levelName, moves }).then(
+    (s) => {
+      cache = s;
+      return 'New best, saved to solutions/best-solutions.json.';
+    },
+    (err: Error) => saveLocal(`could not write the file: ${err.message}`),
+  );
 }
 
 export function deleteBest(levelName: string): void {

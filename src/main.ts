@@ -135,6 +135,19 @@ function renderBest(): void {
     .join('');
 }
 
+/** Offers the current, solved attempt as a best solution and reports where it was saved. */
+function saveIfBest(): void {
+  const saving = offerSolution(level().name, notation(), current().moves);
+  if (!saving) return;
+  message = 'New best, saving…';
+  const solved = current();
+  saving.then((note) => {
+    if (current() !== solved) return; // the player has moved on
+    message = note;
+    render();
+  });
+}
+
 function push(move: Move, next: GameState): void {
   history.push(next);
   played.push(move);
@@ -149,7 +162,7 @@ function move(dir: Direction): void {
   push(m, next);
 
   if (isSolved(board, next)) {
-    message = offerSolution(level().name, notation(), next.moves) ? 'New best, saved.' : '';
+    saveIfBest();
   }
 
   // A robot that goes through a wrapping edge would visibly slide the wrong
@@ -169,9 +182,7 @@ function playMoves(moves: Move[]): boolean {
   history = states;
   played = [...moves];
   message = '';
-  if (isSolved(board, current()) && offerSolution(level().name, notation(), current().moves)) {
-    message = 'New best, saved.';
-  }
+  if (isSolved(board, current())) saveIfBest();
   render();
   return true;
 }

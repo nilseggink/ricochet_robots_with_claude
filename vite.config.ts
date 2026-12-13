@@ -3,9 +3,9 @@
 // A web page cannot write files on your computer by itself, so the dev
 // server (which runs in Node on your computer) does it on the page's behalf.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { defineConfig, type Connect, type Plugin } from 'vite';
 import { levels } from './src/game/levels';
 import { solutionLength } from './src/game/notation';
@@ -31,6 +31,7 @@ function writeStore(store: Record<string, Saved>): void {
   // Sorted keys and one entry per line keep git diffs small and readable.
   const sorted = Object.fromEntries(Object.entries(store).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(FILE, JSON.stringify(sorted, null, 2) + '\n');
+  console.log(`[best-solutions] saved to ${FILE}`);
 }
 
 function readBody(req: IncomingMessage): Promise<string> {
@@ -92,14 +93,23 @@ const handler: Connect.NextHandleFunction = async (req, res, next) => {
 function bestSolutionsFile(): Plugin {
   return {
     name: 'best-solutions-file',
+    // The file is committed as "{}", but recreate it if it was deleted.
+    buildStart: () => {
+      if (!existsSync(FILE)) {
+        mkdirSync(dirname(FILE), { recursive: true });
+        writeFileSync(FILE, '{}\n');
+      }
+    },
     configureServer: (server) => void server.middlewares.use(handler),
     configurePreviewServer: (server) => void server.middlewares.use(handler),
-    // The app imports the file too (for builds without this endpoint). Don't
-    // let our own writes trigger a page reload, which would lose the game.
-    handleHotUpdate: ({ file }) => (resolve(file) === FILE ? [] : undefined),
   };
 }
 
 export default defineConfig({
   plugins: [bestSolutionsFile()],
+  server: {
+    // The app also imports the file (for builds without the endpoint). Don't
+    // let our own writes to it trigger a page reload, which would lose the game.
+    watch: { ignored: ['**/solutions/**'] },
+  },
 });
