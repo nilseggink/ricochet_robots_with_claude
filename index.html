@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ricochet Robots puzzle</title>
+  </head>
+  <body>
+    <main>
+      <div id="board"></div>
+      <aside>
+        <h1 id="level-name"></h1>
+        <p id="status"></p>
+        <p class="moves">Moves: <strong id="moves">0</strong></p>
+        <h2>Collect in this order</h2>
+        <ol id="targets"></ol>
+        <div class="pad">
+          <button data-dir="up" aria-label="Up">↑</button>
+          <button data-dir="left" aria-label="Left">←</button>
+          <button data-dir="down" aria-label="Down">↓</button>
+          <button data-dir="right" aria-label="Right">→</button>
+        </div>
+        <div class="actions">
+          <button id="undo">Undo</button>
+          <button id="reset">Reset</button>
+        </div>
+        <p class="help">
+          Click a robot to select it (or press Tab / 1, 2). Move with the arrow keys or swipe.
+          Z or Backspace undoes, R resets.
+        </p>
+      </aside>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

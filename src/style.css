@@ -1,0 +1,75 @@
+:root {
+  --ink: #222;
+  --grid: #9a9a9a;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: #f4f4f2;
+}
+
+body { margin: 0; }
+
+main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  padding: 24px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+#board { flex: 1 1 480px; max-width: 760px; }
+
+.board {
+  width: 100%;
+  background: #fff;
+  touch-action: none; /* let swipes reach our handler instead of scrolling */
+  user-select: none;
+}
+
+.cell { fill: #fff; stroke: var(--grid); stroke-width: 1.5; }
+.letter { font-size: 16px; fill: var(--ink); }
+.wall { stroke: var(--ink); stroke-width: 6; stroke-linecap: square; }
+
+.robot { cursor: pointer; transition: transform 0.25s ease-out; }
+.robot-ring { fill: none; stroke: transparent; stroke-width: 4; }
+.robot.selected .robot-ring { stroke: #f2a900; }
+
+.icon.collected { opacity: 0.2; }
+.icon-ring { fill: none; }
+.icon.next .icon-ring { stroke: #f2a900; stroke-width: 10; stroke-dasharray: 18 10; }
+
+aside { flex: 0 1 260px; }
+h1 { font-size: 1.4rem; margin: 0 0 8px; }
+h2 { font-size: 1rem; margin: 20px 0 8px; }
+.moves { font-size: 1.1rem; }
+
+#targets { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+#targets li { width: 34px; height: 34px; padding: 4px; border-radius: 6px; border: 2px solid transparent; }
+#targets li.done { opacity: 0.25; }
+#targets li.next { border-color: #f2a900; }
+#targets svg { width: 100%; height: 100%; }
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(2, 48px);
+  gap: 6px;
+  margin-top: 20px;
+}
+.pad [data-dir='up'] { grid-column: 2; }
+.pad [data-dir='left'] { grid-column: 1; grid-row: 2; }
+.pad [data-dir='down'] { grid-column: 2; grid-row: 2; }
+.pad [data-dir='right'] { grid-column: 3; grid-row: 2; }
+
+button {
+  font: inherit;
+  font-size: 1.1rem;
+  border: 2px solid var(--ink);
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover { background: #eee; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.actions button { padding: 6px 16px; }
+.help { font-size: 0.85rem; color: #555; margin-top: 20px; }
