@@ -1,6 +1,8 @@
 :root {
   --ink: #222;
   --grid: #9a9a9a;
+  --accent: #d6336c; /* selection and "next" highlight; distinct from every robot colour */
+  --ok: #1f9d55;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
   background: #f4f4f2;
@@ -17,11 +19,11 @@ main {
   align-items: flex-start;
 }
 
-#board { flex: 1 1 480px; max-width: 760px; }
+.play { flex: 1 1 480px; max-width: 760px; }
 
 .board {
   width: 100%;
-  background: #fff;
+  display: block;
   touch-action: none; /* let swipes reach our handler instead of scrolling */
   user-select: none;
 }
@@ -29,28 +31,82 @@ main {
 .cell { fill: #fff; stroke: var(--grid); stroke-width: 1.5; }
 .letter { font-size: 16px; fill: var(--ink); }
 .wall { stroke: var(--ink); stroke-width: 6; stroke-linecap: square; }
+.edge-label { font-size: 15px; fill: #777; text-anchor: middle; }
 
 .robot { cursor: pointer; transition: transform 0.25s ease-out; }
+.robot.no-anim { transition: none; }
 .robot-ring { fill: none; stroke: transparent; stroke-width: 4; }
-.robot.selected .robot-ring { stroke: #f2a900; }
+.robot.selected .robot-ring { stroke: var(--accent); }
 .robot-badge { fill: #fff; stroke: var(--ink); stroke-width: 2; }
-.robot.selected .robot-badge { fill: #f2a900; }
+.robot.selected .robot-badge { fill: var(--accent); stroke: var(--accent); }
+.robot.selected .robot-number { fill: #fff; }
 .robot-number { font-size: 15px; font-weight: 700; text-anchor: middle; fill: var(--ink); }
 
+/* Icons on the board */
+.icon { transform-box: fill-box; transform-origin: center; }
 .icon.collected { opacity: 0.2; }
 .icon-ring { fill: none; }
-.icon.next .icon-ring { stroke: #f2a900; stroke-width: 10; stroke-dasharray: 18 10; }
+.icon.next .icon-ring { stroke: var(--accent); stroke-width: 10; stroke-dasharray: 18 10; }
+.icon-burst { fill: none; stroke: var(--ok); stroke-width: 8; opacity: 0; }
+
+/* Pick-up: the icon pops, a ring spreads out, then the icon fades.
+   The delay lets the robot finish sliding first. */
+.icon.just-collected { animation: pop 0.6s ease-out 0.2s both; }
+.icon.just-collected .icon-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: burst 0.7s ease-out 0.2s both;
+}
+@keyframes pop {
+  0% { transform: scale(1); opacity: 1; }
+  35% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.2; }
+}
+@keyframes burst {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* Target bar above the board */
+#targets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  margin: 0 0 12px;
+  list-style: none;
+}
+#targets li {
+  position: relative;
+  width: 44px;
+  padding: 5px 5px 2px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  text-align: center;
+}
+#targets svg { width: 34px; height: 34px; overflow: visible; }
+#targets li.next { border-color: var(--accent); }
+#targets .check {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100; /* hidden until the icon is collected */
+}
+#targets li.done svg > :not(.check) { opacity: 0.3; }
+#targets li.done .check { stroke-dashoffset: 0; }
+/* Draw the checkmark stroke by stroke when an icon is just collected. */
+#targets li.just .check { animation: draw 0.4s ease-out 0.3s both; }
+@keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+#targets .count { display: block; min-height: 1em; font-size: 0.8rem; color: #555; }
 
 aside { flex: 0 1 260px; }
-h1 { font-size: 1.4rem; margin: 0 0 8px; }
-h2 { font-size: 1rem; margin: 20px 0 8px; }
-.moves { font-size: 1.1rem; }
-
-#targets { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
-#targets li { width: 34px; height: 34px; padding: 4px; border-radius: 6px; border: 2px solid transparent; }
-#targets li.done { opacity: 0.25; }
-#targets li.next { border-color: #f2a900; }
-#targets svg { width: 100%; height: 100%; }
+.level { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.level select { font: inherit; font-weight: 400; padding: 4px; }
+.counter { font-size: 1.1rem; margin: 6px 0; }
 
 .pad {
   display: grid;
@@ -75,4 +131,4 @@ button {
 button:hover { background: #eee; }
 .actions { display: flex; gap: 8px; margin-top: 12px; }
 .actions button { padding: 6px 16px; }
-.help { font-size: 0.85rem; color: #555; margin-top: 20px; }
+.help { font-size: 0.85rem; color: #555; margin-top: 16px; }

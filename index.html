@@ -7,13 +7,18 @@
   </head>
   <body>
     <main>
-      <div id="board"></div>
+      <section class="play">
+        <ol id="targets" aria-label="Icons to collect, in order"></ol>
+        <div id="board"></div>
+      </section>
       <aside>
-        <h1 id="level-name"></h1>
+        <label class="level">
+          Puzzle
+          <select id="level"></select>
+        </label>
         <p id="status"></p>
-        <p class="moves">Moves: <strong id="moves">0</strong></p>
-        <h2>Collect in this order</h2>
-        <ol id="targets"></ol>
+        <p class="counter">Moves: <strong id="moves">0</strong></p>
+        <p class="counter">Since last icon: <strong id="since">0</strong></p>
         <div class="pad">
           <button data-dir="up" aria-label="Up">↑</button>
           <button data-dir="left" aria-label="Left">←</button>
@@ -26,7 +31,12 @@
         </div>
         <p class="help">
           Press a robot's number (1, 2, …) or click it to select it. Move with the arrow keys or
-          swipe. Z or Backspace undoes, R resets to the start.
+          swipe. Z or Backspace undoes, R resets to the start. N and P switch to the next or
+          previous puzzle.
+        </p>
+        <p class="help">
+          On boards with labels round the edge, a robot that leaves next to a label comes back in
+          next to the same label on the opposite side. Thick edge segments are walls.
         </p>
       </aside>
     </main>

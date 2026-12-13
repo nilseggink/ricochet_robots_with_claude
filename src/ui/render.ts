@@ -1,13 +1,21 @@
-// Draws the board as SVG. The static board (grid, walls, letters) is drawn
-// once; robots are separate <g> elements whose position is updated, so a
-// CSS transition can animate the slide.
+// Draws the board as SVG. The static board (grid, walls, letters, edge
+// labels) is drawn once; robots are separate <g> elements whose position is
+// updated, so a CSS transition can animate the slide.
 
 import { hasWall } from '../game/board';
-import type { Board, GameState, Icon } from '../game/types';
+import type { Board, EdgeWrap, GameState, Icon } from '../game/types';
 import { iconSvg, robotSvg } from './art';
 
 const CELL = 100;
+const PAD = 34; // room around the board for the edge labels
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+export interface UpdateOptions {
+  /** Animate the robots sliding (false for undo, reset and wrap-around moves). */
+  animate?: boolean;
+  /** Id of an icon that was just collected, to play the pick-up animation. */
+  justCollected?: string;
+}
 
 export class BoardView {
   readonly svg: SVGSVGElement;
@@ -18,7 +26,7 @@ export class BoardView {
     const w = board.cols * CELL;
     const h = board.rows * CELL;
     this.svg = document.createElementNS(SVG_NS, 'svg');
-    this.svg.setAttribute('viewBox', `-4 -4 ${w + 8} ${h + 8}`);
+    this.svg.setAttribute('viewBox', `${-PAD} ${-PAD} ${w + 2 * PAD} ${h + 2 * PAD}`);
     this.svg.classList.add('board');
     this.svg.innerHTML = this.staticLayer();
 
@@ -39,7 +47,7 @@ export class BoardView {
     });
   }
 
-  /** Grid lines, letters and walls. These never change during a game. */
+  /** Grid lines, letters, walls and edge labels. These never change during a game. */
   private staticLayer(): string {
     const { rows, cols } = this.board;
     const parts: string[] = [];
@@ -69,20 +77,52 @@ export class BoardView {
           parts.push(wall(x + CELL, y, x + CELL, y + CELL));
       }
     }
+
+    parts.push(...this.edgeLabels());
     return parts.join('');
   }
 
-  update(state: GameState, selected: number): void {
-    this.iconLayer.innerHTML = this.iconsSvg(state);
+  /**
+   * On a wrapping side, label each row (x1, x2 …) or column (y1, y2 …) on
+   * both edges. A robot leaving next to a label comes back in next to the
+   * same label on the opposite edge.
+   */
+  private edgeLabels(): string[] {
+    const { rows, cols, wrap } = this.board;
+    const label = (n: number, of: number, mode: EdgeWrap) => (mode === 'reversed' ? of - n : n + 1);
+    const out: string[] = [];
+    const text = (x: number, y: number, s: string) =>
+      `<text class="edge-label" x="${x}" y="${y}">${s}</text>`;
+
+    if (wrap.leftRight !== 'none') {
+      for (let r = 0; r < rows; r++) {
+        const y = r * CELL + CELL / 2 + 5;
+        out.push(text(-PAD / 2, y, `x${r + 1}`));
+        out.push(text(cols * CELL + PAD / 2, y, `x${label(r, rows, wrap.leftRight)}`));
+      }
+    }
+    if (wrap.topBottom !== 'none') {
+      for (let c = 0; c < cols; c++) {
+        const x = c * CELL + CELL / 2;
+        out.push(text(x, -PAD / 2 + 5, `y${c + 1}`));
+        out.push(text(x, rows * CELL + PAD / 2 + 5, `y${label(c, cols, wrap.topBottom)}`));
+      }
+    }
+    return out;
+  }
+
+  update(state: GameState, selected: number, opts: UpdateOptions = {}): void {
+    this.iconLayer.innerHTML = this.iconsSvg(state, opts.justCollected);
     state.robots.forEach((robot, i) => {
       const el = this.robotEls[i];
+      el.classList.toggle('no-anim', !opts.animate);
       el.style.transform = `translate(${robot.pos.col * CELL}px, ${robot.pos.row * CELL}px)`;
       el.classList.toggle('selected', i === selected);
     });
   }
 
   /** Icons are placed side by side near the bottom of their cell. */
-  private iconsSvg(state: GameState): string {
+  private iconsSvg(state: GameState, justCollected?: string): string {
     const byCell = new Map<string, Icon[]>();
     for (const icon of this.board.icons) {
       const key = `${icon.pos.row},${icon.pos.col}`;
@@ -100,12 +140,19 @@ export class BoardView {
       icons.forEach((icon, k) => {
         const x = icon.pos.col * CELL + (CELL - total) / 2 + k * (size + gap);
         const y = icon.pos.row * CELL + 50;
-        const cls = done.has(icon.id) ? 'icon collected' : icon.id === nextId ? 'icon next' : 'icon';
+        const cls = [
+          'icon',
+          done.has(icon.id) ? 'collected' : '',
+          icon.id === nextId ? 'next' : '',
+          icon.id === justCollected ? 'just-collected' : '',
+        ].join(' ');
+        // The outer <g> positions the icon; the inner one is free for CSS animation.
         parts.push(
-          `<g class="${cls}" transform="translate(${x} ${y}) scale(${size / 100})">` +
+          `<g transform="translate(${x} ${y}) scale(${size / 100})"><g class="${cls}">` +
             `<rect class="icon-ring" x="-14" y="-14" width="128" height="128" rx="20"/>` +
+            `<circle class="icon-burst" cx="50" cy="50" r="50"/>` +
             iconSvg(icon.shape, icon.colour) +
-            `</g>`,
+            `</g></g>`,
         );
       });
     }

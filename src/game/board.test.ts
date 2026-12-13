@@ -107,3 +107,53 @@ describe('createInitialState', () => {
     ]);
   });
 });
+
+describe('wrapping edges', () => {
+  const base = {
+    name: 'wrap',
+    rows: 3,
+    cols: 3,
+    walls: [],
+    icons: [],
+    order: [],
+  };
+  const one = (row: number, col: number) => [{ colour: 'blue' as const, pos: { row, col } }];
+  // A second robot to stop the first one after it wraps around.
+  const two = (a: [number, number], b: [number, number]) => [
+    { colour: 'blue' as const, pos: { row: a[0], col: a[1] } },
+    { colour: 'green' as const, pos: { row: b[0], col: b[1] } },
+  ];
+
+  it("'same' comes back in on the same row", () => {
+    const b = createBoard({ ...base, robots: [], wrap: { leftRight: 'same' } });
+    expect(slide(b, two([0, 0], [0, 1]), 0, 'left')).toEqual({ row: 0, col: 2 });
+  });
+
+  it("'reversed' comes back in mirrored", () => {
+    const b = createBoard({ ...base, robots: [], wrap: { leftRight: 'reversed' } });
+    // Leaves the left side in row 0, comes back on the right side in row 2,
+    // and stops in front of the robot at row 2, column 0.
+    expect(slide(b, two([0, 0], [2, 0]), 0, 'left')).toEqual({ row: 2, col: 1 });
+  });
+
+  it('a wall on either side of a wrapping edge blocks the crossing', () => {
+    const b = createBoard({
+      ...base,
+      robots: [],
+      wrap: { leftRight: 'same' },
+      walls: [{ row: 0, col: 2, side: 'right' }],
+    });
+    expect(slide(b, one(0, 0), 0, 'left')).toEqual({ row: 0, col: 0 });
+    expect(slide(b, one(0, 0), 0, 'right')).toEqual({ row: 0, col: 2 });
+  });
+
+  it('a robot that would circle forever cannot move', () => {
+    const b = createBoard({ ...base, robots: [], wrap: { leftRight: 'same' } });
+    expect(slide(b, one(1, 1), 0, 'right')).toEqual({ row: 1, col: 1 });
+  });
+
+  it('edges that do not wrap are walls', () => {
+    const b = createBoard({ ...base, robots: [], wrap: { leftRight: 'same' } });
+    expect(slide(b, one(1, 1), 0, 'up')).toEqual({ row: 0, col: 1 });
+  });
+});

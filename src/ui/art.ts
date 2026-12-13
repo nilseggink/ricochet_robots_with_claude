@@ -6,6 +6,8 @@ import type { Colour, IconShape } from '../game/types';
 export const COLOUR_HEX: Record<Colour, string> = {
   blue: '#12a5e6',
   green: '#2bb673',
+  red: '#c8102e',
+  yellow: '#f2d50f',
 };
 
 const DARK = '#2b2b2b';
