@@ -1,1 +1,7 @@
-{}
+{
+  "Example board": {
+    "moves": "1D 1R* 1L 2R 2U 2L 2D 1R* 2U 1R 2D 2R 1D 1L 1U* 2R* 2D 1R 2U 2L 2U 2R* 1D 1L 1U* 1L 1U 1L*",
+    "count": 28,
+    "savedAt": "2026-12-13T21:07:25.037Z"
+  }
+}
