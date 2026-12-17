@@ -3,5 +3,10 @@
     "moves": "1D 1R* 1L 2R 2U 2L 2D 1R* 2U 1R 2D 2R 1D 1L 1U* 2R* 2D 1R 2U 2L 2U 2R* 1D 1L 1U* 1L 1U 1L*",
     "count": 28,
     "savedAt": "2026-12-13T21:07:25.037Z"
+  },
+  "Puzzle 7a": {
+    "moves": "2U 2L 3L 3U 3R 3D* 3L 2R 2D 2L 1D 1L* 2R 1R 1D 2L 2D* 2R 3R 3D 3R 3U 1U 1R* 2U 1L 1D 1L 1U 1R 3D 3L 3U 3R*",
+    "count": 34,
+    "savedAt": "2026-12-17T23:16:32.693Z"
   }
 }
