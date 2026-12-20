@@ -131,3 +131,12 @@ A good place to start is breadth-first search, which finds the shortest solution
 ## Adding a level
 
 Add a `Level` object to `src/game/levels.ts`. Positions are `{ row, col }` with `{ row: 0, col: 0 }` in the top-left corner. A wall is `{ row, col, side }`, where `side` is `'up'`, `'down'`, `'left'` or `'right'`. Set `wrap: { leftRight, topBottom }` to `'none'`, `'same'` or `'reversed'`. On a side with `'none'` (the default) the whole outer edge is a wall; on a wrapping side, list the thick outer segments as walls.
+
+## Solver
+
+`src/solver/bfs.ts` is a breadth-first search for the next icon ([Wikipedia: Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search)). A state is the robots' positions plus the next icon; a move counts only if it changes the state; states already seen are skipped; it stops at the first solution or after 6 moves.
+
+```sh
+npm run solve               # only says whether the first icon of 7a takes fewer than 6 moves
+npm run solve -- --details  # also prints the moves (spoiler!)
+```
