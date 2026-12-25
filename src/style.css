@@ -158,10 +158,14 @@ aside { flex-basis: 320px; }
 #log .n { color: #777; font-size: 0.85rem; }
 .mini { width: 22px; height: 22px; flex: none; }
 
-#best li { padding: 8px 0; border-bottom: 1px solid #eee; }
-#best li.current .head strong { color: var(--accent); }
-#best .head { display: flex; justify-content: space-between; }
-#best .solution { display: block; margin: 4px 0; word-break: break-word; }
+#best > li { padding: 8px 0; }
+#best > li.current .head strong { color: var(--accent); }
+.legs { list-style: none; margin: 4px 0 0; padding: 0; }
+.legs li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 5px 0; border-bottom: 1px solid #eee; }
+.legs code { flex: 1; word-break: break-word; }
+.legs .n { font-weight: 600; }
+.leg-actions { flex-basis: 100%; display: flex; gap: 6px; padding-left: 30px; }
+.leg-actions button { font-size: 0.75rem; padding: 1px 8px; }
 .meta { font-size: 0.8rem; color: #777; }
 
 .row { display: flex; gap: 6px; margin-top: 6px; }

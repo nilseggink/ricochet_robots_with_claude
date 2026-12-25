@@ -2,11 +2,12 @@
 // history, the target bar, the move log and the saved best solutions.
 
 import './style.css';
+import { fullRoute } from './game/best';
 import { applyMove, createBoard, createInitialState, isSolved, slidePath } from './game/board';
 import { levels } from './game/levels';
 import { formatMove, parseMoves, replay } from './game/notation';
-import type { Board, Direction, GameState, Move } from './game/types';
-import { deleteBest, getBest, initStorage, offerSolution, storageMode } from './storage';
+import type { Board, Direction, GameState, Level, Move } from './game/types';
+import { deleteBest, getBest, initStorage, offerMoves, storageMode } from './storage';
 import { iconSvg } from './ui/art';
 import { BoardView, type UpdateOptions } from './ui/render';
 
@@ -66,9 +67,9 @@ function movesPerIcon(): Move[][] {
 
 const notation = () => played.map((m, i) => formatMove(m, pickedUp(i))).join(' ');
 
-function iconTile(id: string, extra = ''): string {
-  const icon = board.icons.find((ic) => ic.id === id)!;
-  return `<svg class="mini ${extra}" viewBox="0 0 100 100"><title>${icon.colour} ${icon.shape}</title>${iconSvg(icon.shape, icon.colour)}</svg>`;
+function iconTile(id: string, from: Level = level()): string {
+  const icon = from.icons.find((ic) => ic.id === id)!;
+  return `<svg class="mini" viewBox="0 0 100 100"><title>${icon.colour} ${icon.shape}</title>${iconSvg(icon.shape, icon.colour)}</svg>`;
 }
 
 function render(opts: UpdateOptions = {}): void {
@@ -91,8 +92,9 @@ function render(opts: UpdateOptions = {}): void {
     .join('');
 
   statusEl.textContent = isSolved(board, state)
-    ? `Solved in ${state.moves} moves!${message ? ' ' + message : ''}`
+    ? `Solved in ${state.moves} moves!`
     : `Collect icon ${state.collected + 1} of ${board.order.length}`;
+  if (message) statusEl.textContent += ` ${message}`;
 
   renderLog(groups);
   renderBest();
@@ -114,36 +116,47 @@ function renderLog(groups: Move[][]): void {
     : '<li class="empty">No moves yet. Moves are written as robot number + direction, e.g. <code>2U</code>.</li>';
 }
 
-/** The "Best solutions" tab: one entry per puzzle, from localStorage. */
+/** The "Best solutions" tab: for each puzzle, the fewest moves per icon. */
 function renderBest(): void {
   bestEl.innerHTML = levels
     .map((l, i) => {
       const best = getBest(l.name);
-      const body = best
-        ? `<code class="solution">${best.moves}</code>
-           <div class="meta">${new Date(best.savedAt).toLocaleString()}</div>
-           <div class="row">
-             <button data-load="${i}">Load</button>
-             <button data-copy="${i}">Copy</button>
-             <button data-delete="${i}" class="quiet">Delete</button>
-           </div>`
-        : '<div class="meta">Not solved yet.</div>';
+      const rows = l.order.map((id) => {
+        const leg = best[id];
+        if (!leg) return `<li>${iconTile(id, l)}<span class="meta">Not collected yet</span></li>`;
+        const data = `data-level="${i}" data-icon="${id}"`;
+        return `<li title="Saved ${new Date(leg.savedAt).toLocaleString()}">${iconTile(id, l)}
+          <code>${leg.moves}</code><span class="n">${leg.count}</span>
+          <span class="leg-actions">
+            <button ${data} data-action="load">Load</button>
+            <button ${data} data-action="copy">Copy</button>
+            <button ${data} data-action="delete" class="quiet">Delete</button>
+          </span></li>`;
+      });
       return `<li class="${i === levelIndex ? 'current' : ''}">
-        <div class="head"><strong>${l.name}</strong>${best ? `<span>${best.count} moves</span>` : ''}</div>
-        ${body}</li>`;
+        <div class="head"><strong>${l.name}</strong></div>
+        <ol class="legs">${rows.join('')}</ol></li>`;
     })
     .join('');
 }
 
-/** Offers the current, solved attempt as a best solution and reports where it was saved. */
-function saveIfBest(): void {
-  const saving = offerSolution(level().name, notation(), current().moves);
-  if (!saving) return;
-  message = 'New best, saving…';
-  const solved = current();
-  saving.then((note) => {
-    if (current() !== solved) return; // the player has moved on
-    message = note;
+/** Saves the icons that this attempt collected in fewer moves than before, and reports it. */
+function saveImprovements(): void {
+  const old = getBest(level().name);
+  const result = offerMoves(level(), notation());
+  if (!result) return;
+  const best = getBest(level().name);
+  const what = result.icons
+    .map((id) => {
+      const was = old[id] ? `, was ${old[id].count}` : '';
+      return `icon ${board.order.indexOf(id) + 1} (${best[id].count}${was})`;
+    })
+    .join(', ');
+  message = `New best for ${what}, saving…`;
+  const state = current();
+  result.saved.then((where) => {
+    if (current() !== state) return; // the player has moved on
+    message = `New best for ${what}, ${where}.`;
     render();
   });
 }
@@ -151,6 +164,7 @@ function saveIfBest(): void {
 function push(move: Move, next: GameState): void {
   history.push(next);
   played.push(move);
+  message = '';
 }
 
 function move(dir: Direction): void {
@@ -161,9 +175,7 @@ function move(dir: Direction): void {
   if (!next) return;
   push(m, next);
 
-  if (isSolved(board, next)) {
-    saveIfBest();
-  }
+  if (next.collected > before.collected) saveImprovements();
 
   // A robot that goes through a wrapping edge would visibly slide the wrong
   // way across the board, so it jumps instead.
@@ -182,7 +194,7 @@ function playMoves(moves: Move[]): boolean {
   history = states;
   played = [...moves];
   message = '';
-  if (isSolved(board, current())) saveIfBest();
+  saveImprovements();
   render();
   return true;
 }
@@ -295,18 +307,19 @@ $('#play-form').addEventListener('submit', (e) => {
 bestEl.addEventListener('click', (e) => {
   const btn = (e.target as Element).closest('button');
   if (!btn) return;
-  const i = Number(btn.dataset.load ?? btn.dataset.copy ?? btn.dataset.delete);
-  const best = getBest(levels[i].name);
-  if (!best) return;
-  if (btn.dataset.load !== undefined) {
+  const i = Number(btn.dataset.level);
+  const icon = btn.dataset.icon!;
+  const leg = getBest(levels[i].name)[icon];
+  if (!leg) return;
+  if (btn.dataset.action === 'load') {
     loadLevel(i);
-    if (!playMoves(parseMoves(best.moves))) {
+    if (!playMoves(parseMoves(fullRoute(leg)))) {
       statusEl.textContent = 'This saved solution no longer fits the puzzle.';
     }
-  } else if (btn.dataset.copy !== undefined) {
-    navigator.clipboard?.writeText(best.moves);
-  } else if (confirm(`Delete the saved solution for ${levels[i].name}?`)) {
-    deleteBest(levels[i].name);
+  } else if (btn.dataset.action === 'copy') {
+    navigator.clipboard?.writeText(fullRoute(leg));
+  } else if (confirm(`Delete the saved moves for icon ${levels[i].order.indexOf(icon) + 1} of ${levels[i].name}?`)) {
+    deleteBest(levels[i].name, icon);
     renderBest();
   }
   btn.blur();

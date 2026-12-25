@@ -61,17 +61,23 @@ Each move is written as **robot number + direction**: `U`, `D`, `L` or `R`. So `
 The panel on the right has two tabs:
 
 - **Moves:** this attempt, one line per icon, with the number of moves each one took. *Copy moves* copies the whole line. *Play moves from the start* resets the puzzle and plays moves that you type or paste in, for example the output of your solver. The `*` is optional there.
-- **Best solutions:** the solution with the fewest moves for each puzzle. It is saved automatically whenever you solve a puzzle in fewer moves than before. *Load* plays it on the board, and Undo then steps back through it.
+- **Best solutions:** the fewest moves for each icon, counted from the previous icon. It is saved automatically as soon as you collect an icon in fewer moves than before; you don't have to finish the puzzle. Each icon is compared by itself, so the total number of moves doesn't matter. *Load* plays the route from the start up to that icon, and Undo then steps back through it.
 
-The best solutions are saved in **`solutions/best-solutions.json`** in this repository, so you can commit them. One entry per puzzle, for example:
+A saved leg depends on where the robots stood when it began. The best legs of two icons can therefore come from different routes, and may not fit together into one solution. That is why each save also keeps the moves that came before it.
+
+The best solutions are saved in **`solutions/best-solutions.json`** in this repository, so you can commit them. One entry per icon, for example:
 
 ```json
 {
-  "Puzzle 7a": { "moves": "2U 2L 3D* …", "count": 23, "savedAt": "2026-12-13T21:00:00.000Z" }
+  "Some puzzle": {
+    "red-alien": { "moves": "1D 1L*", "count": 2, "before": "2U 3D*", "savedAt": "2026-12-25T12:00:00.000Z" }
+  }
 }
 ```
 
-How that works: a web page is not allowed to write files on your computer, for security. But `npm run dev` and `npm run preview` run a small server in Node on your own computer, and Node can. A plugin in `vite.config.ts` adds an endpoint, `/api/best-solutions`, to that server. The app sends each new best solution there, and the server writes the file. Before saving, the server replays the moves itself and keeps a solution only if it really solves the puzzle and beats the saved one. So the file only holds checked solutions, even if you edit it by hand or two tabs are open. Sources: [Vite: Plugin API, configureServer](https://vite.dev/guide/api-plugin.html#configureserver), [MDN: File System API](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API), which explains the browser's limits on file access.
+`count` is the length of `moves`, and `before` holds the moves from the start up to the previous icon. Files from earlier versions, with one complete solution per puzzle, are split into icons when they are read and rewritten at the next save.
+
+How that works: a web page is not allowed to write files on your computer, for security. But `npm run dev` and `npm run preview` run a small server in Node on your own computer, and Node can. A plugin in `vite.config.ts` adds an endpoint, `/api/best-solutions`, to that server. The app sends each new best solution there, and the server writes the file. Before saving, the server replays the moves itself and saves an icon only if the moves really collect it and there are fewer of them than in the saved leg. So it only adds checked solutions, even if two tabs are open. Sources: [Vite: Plugin API, configureServer](https://vite.dev/guide/api-plugin.html#configureserver), [MDN: File System API](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API), which explains the browser's limits on file access.
 
 **Fallback.** A built copy of the app hosted somewhere else (from `dist/`) has no such server. It then shows the solutions that were in the file when it was built, and keeps new ones in the browser's `localStorage`. These stay in that browser only and are lost if you clear its site data. Solutions that the previous version of this app kept in `localStorage` at the same address are copied into the file the first time you run the new version. The *Best solutions* tab says which of the two is in use. Source: [MDN: Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage).
 
@@ -86,6 +92,7 @@ src/
     board.ts       createBoard, slide, applyMove, legalMoves, isSolved
     levels.ts      the puzzles
     notation.ts    formatMove, parseMoves, replay: the move notation
+    best.ts        splits moves per icon and decides which saves improve
     *.test.ts      unit tests
   ui/            drawing
     art.ts         hand-drawn SVG robots and icons
@@ -93,7 +100,7 @@ src/
   storage.ts     loads and saves best solutions (file, or localStorage as a fallback)
   main.ts        input handling, undo history, side panel, move log
 solutions/
-  best-solutions.json   the best solution per puzzle
+  best-solutions.json   the best solution per icon, for each puzzle
 vite.config.ts   dev-server endpoint that writes best-solutions.json
 ```
 

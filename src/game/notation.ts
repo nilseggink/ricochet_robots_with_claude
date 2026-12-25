@@ -60,7 +60,7 @@ export function formatMoves(board: Board, start: GameState, moves: readonly Move
 
 /**
  * If `text` is a complete solution for the level, returns its number of
- * moves; otherwise null. Used to check solutions before they are saved.
+ * moves; otherwise null.
  */
 export function solutionLength(level: Level, text: string): number | null {
   try {
